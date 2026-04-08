@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP Programs Hub — MAYENGBAM BIDYARANI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --neon:    #00f3ff;
+            --neon2:   #b400ff;
+            --neon3:   #ff6b35;
+            --green:   #2ecc71;
+            --gold:    #f0c040;
+            --dark:    #060910;
+            --dark2:   #0a0f1a;
+            --panel:   rgba(10, 18, 30, 0.92);
+            --text:    #dde6f0;
+            --muted:   #445566;
+            --border:  rgba(0,243,255,0.15);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Rajdhani', 'Share Tech Mono', monospace;
+            background-color: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: default;
+        }
+
+        /* ── BACKGROUND GRID + SCANLINES ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,243,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,243,255,0.025) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.04) 2px,
+                rgba(0,0,0,0.04) 4px
+            );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── CUSTOM CURSOR ── */
+        .cursor-ring {
+            position: fixed;
+            width: 28px; height: 28px;
+            border: 1.5px solid rgba(0,243,255,0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            transition: width .25s, height .25s, opacity .25s, border-color .25s;
+            mix-blend-mode: screen;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 5px; height: 5px;
+            background: var(--neon);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99999;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 6px var(--neon);
+            transition: transform .1s;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glitch {
+            0%,100% { clip-path: inset(0 0 100% 0); transform: translateX(0); }
+            20%      { clip-path: inset(20% 0 60% 0); transform: translateX(-4px); }
+            40%      { clip-path: inset(50% 0 30% 0); transform: translateX(4px); }
+            60%      { clip-path: inset(10% 0 80% 0); transform: translateX(-2px); }
+            80%      { clip-path: inset(80% 0 5%  0); transform: translateX(2px); }
+        }
+
+        @keyframes blink  { 0%,100%{opacity:1;} 50%{opacity:.2;} }
+        @keyframes flicker{ 0%,19%,21%,23%,25%,54%,56%,100%{opacity:1;} 20%,24%,55%{opacity:.4;} }
+        @keyframes spin   { to{transform:rotate(360deg);} }
+        @keyframes pulse  { 0%,100%{box-shadow:0 0 8px var(--neon);} 50%{box-shadow:0 0 24px var(--neon), 0 0 40px rgba(0,243,255,0.3);} }
+        @keyframes scan   { from{top:-10%;} to{top:110%;} }
+
+        /* ── ONBOARDING ── */
+        #onboarding {
+            position: fixed; inset: 0;
+            background: var(--dark);
+            z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity .7s ease, transform .7s ease;
+        }
+
+        #onboarding.hide { opacity: 0; pointer-events: none; transform: scale(1.02); }
+
+        .ob-wrap {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 0;
+            animation: fadeUp .7s ease both;
+        }
+
+        .ob-corner {
+            width: 480px; max-width: 92vw;
+            border: 1px solid rgba(0,243,255,0.3);
+            background: rgba(6,9,16,0.97);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0,243,255,0.08), 0 0 120px rgba(0,0,0,0.8);
+        }
+
+        /* scanning line inside onboarding */
+        .ob-scan {
+            position: absolute;
+            left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon), transparent);
+            opacity: .35;
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+        }
+
+        .ob-top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 18px;
+            background: rgba(0,243,255,0.04);
+            border-bottom: 1px solid rgba(0,243,255,0.15);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .72em;
+            color: var(--muted);
+            letter-spacing: 2px;
+        }
+
+        .ob-dots { display: flex; gap: 6px; }
+        .ob-dot  { width:9px; height:9px; border-radius:50%; }
+        .ob-dot.r{ background:#ff5f57; }
+        .ob-dot.y{ background:#febc2e; }
+        .ob-dot.g{ background:#28c840; }
+
+        .ob-body { padding: 40px 44px 36px; }
+
+        .ob-eyebrow {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .68em; letter-spacing: 4px;
+            color: var(--neon); text-transform: uppercase;
+            margin-bottom: 14px; opacity: .7;
+        }
+
+        .ob-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.7em; font-weight: 900;
+            color: #fff; letter-spacing: 2px;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .ob-title span { color: var(--neon); text-shadow: 0 0 16px rgba(0,243,255,.5); }
+
+        .ob-sub {
+            font-size: .82em; color: var(--muted);
+            letter-spacing: 1.5px; margin-bottom: 28px;
+        }
+
+        .ob-divider {
+            height: 1px;
+            background: linear-gradient(90deg, var(--neon), transparent);
+            opacity: .25; margin-bottom: 22px;
+        }
+
+        .ob-list { list-style: none; margin-bottom: 30px; }
+        .ob-list li {
+            font-size: .84em; color: #8899bb;
+            padding: 7px 0; line-height: 1.6;
+            border-bottom: 1px solid rgba(0,243,255,.05);
+            display: flex; gap: 10px; align-items: center;
+        }
+        .ob-list li:last-child { border-bottom: none; }
+        .ob-list li::before { content: '▹'; color: var(--neon); flex-shrink: 0; }
+
+        .ob-btn {
+            width: 100%;
+            background: transparent;
+            color: var(--neon);
+            border: 1px solid rgba(0,243,255,.5);
+            padding: 14px;
+            font-family: 'Orbitron', monospace;
+            font-size: .9em; font-weight: 700;
+            letter-spacing: 4px; text-transform: uppercase;
+            cursor: pointer;
+            position: relative; overflow: hidden;
+            transition: color .3s, box-shadow .3s;
+        }
+
+        .ob-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--neon);
+            transform: translateX(-101%);
+            transition: transform .35s ease;
+            z-index: 0;
+        }
+
+        .ob-btn:hover { color: var(--dark); box-shadow: 0 0 30px rgba(0,243,255,.25); }
+        .ob-btn:hover::before { transform: translateX(0); }
+        .ob-btn span { position: relative; z-index: 1; }
+
+        .ob-footer {
+            border-top: 1px solid rgba(0,243,255,.12);
+            padding: 10px 18px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .66em; color: var(--muted);
+            letter-spacing: 1.5px;
+            display: flex; justify-content: space-between;
+        }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(6,9,16,0.95);
+            border-bottom: 1px solid rgba(0,243,255,.2);
+            padding: 0 50px;
+            height: 60px;
+            display: flex; align-items: center; justify-content: space-between;
+            z-index: 1000;
+            backdrop-filter: blur(16px);
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.15em; font-weight: 900;
+            color: #fff; letter-spacing: 3px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .logo-bracket { color: var(--neon); opacity: .4; font-size: .8em; }
+        .logo-main { color: var(--neon); text-shadow: 0 0 12px rgba(0,243,255,.5); }
+        .logo-sub  { color: var(--neon2); text-shadow: 0 0 12px rgba(180,0,255,.5); }
+
+        .nav-right { display: flex; align-items: center; gap: 24px; }
+
+        .nav-links { display: flex; gap: 4px; }
+
+        .nav-link {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--muted); text-decoration: none;
+            font-size: .75em; letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border: 1px solid transparent;
+            transition: all .25s; cursor: pointer;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 14px; right: 14px;
+            height: 1px; background: var(--neon);
+            transform: scaleX(0); transition: transform .25s;
+        }
+
+        .nav-link:hover  { color: var(--neon); }
+        .nav-link:hover::after { transform: scaleX(1); }
+        .nav-link.active { color: var(--neon); border-color: rgba(0,243,255,.3); background: rgba(0,243,255,.05); }
+        .nav-link.active::after { transform: scaleX(1); }
+
+        .nav-status {
+            display: flex; align-items: center; gap: 7px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .68em; color: var(--muted); letter-spacing: 1.5px;
+        }
+
+        .status-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: blink 2s infinite;
+        }
+
+        /* ── PROGRESS BAR (top) ── */
+        #progress-bar {
+            position: fixed; top: 60px; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon), var(--neon2));
+            transform-origin: left;
+            transform: scaleX(0);
+            z-index: 999;
+            transition: transform .1s linear;
+            box-shadow: 0 0 8px var(--neon);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            padding: 80px 24px 60px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* corner decorations */
+        .hero::before, .hero::after {
+            content: '';
+            position: absolute;
+            width: 240px; height: 240px;
+            border: 1px solid rgba(0,243,255,.06);
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            pointer-events: none;
+        }
+        .hero::after { width: 420px; height: 420px; border-color: rgba(0,243,255,.03); }
+
+        .hero-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .7em; letter-spacing: 5px;
+            color: var(--neon); text-transform: uppercase;
+            margin-bottom: 18px;
+            animation: fadeUp .6s .1s ease both;
+            opacity: .7;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2em, 5.5vw, 3.6em);
+            font-weight: 900; line-height: 1.15;
+            color: #fff; letter-spacing: 2px;
+            margin-bottom: 14px;
+            animation: fadeUp .6s .25s ease both;
+            position: relative;
+        }
+
+        .hero-title .accent {
+            color: var(--neon);
+            text-shadow: 0 0 30px rgba(0,243,255,.5), 0 0 60px rgba(0,243,255,.2);
+        }
+
+        /* glitch clone */
+        .hero-title .glitch-clone {
+            position: absolute; top: 0; left: 0; width: 100%;
+            color: var(--neon2);
+            opacity: 0;
+            animation: glitch 5s 2s infinite;
+            pointer-events: none;
+        }
+
+        .hero-sub {
+            font-size: .92em; color: var(--muted);
+            letter-spacing: 3px; margin-bottom: 54px;
+            animation: fadeUp .6s .4s ease both;
+        }
+
+        /* ── PROFILE CARD ── */
+        .profile-card {
+            background: var(--panel);
+            border: 1px solid rgba(0,243,255,.2);
+            border-top: 2px solid var(--neon);
+            padding: 32px 38px;
+            max-width: 740px; width: 100%;
+            display: flex; gap: 32px; align-items: center;
+            animation: fadeUp .6s .55s ease both;
+            position: relative; z-index: 1;
+            backdrop-filter: blur(12px);
+            margin-bottom: 20px;
+        }
+
+        /* corner brackets */
+        .profile-card::before, .profile-card::after {
+            content: '';
+            position: absolute;
+            width: 14px; height: 14px;
+            border-color: var(--neon); border-style: solid;
+            opacity: .6;
+        }
+
+        .profile-card::before { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+        .profile-card::after  { bottom: -1px; left:  -1px; border-width: 0 0 1px 1px; }
+
+        .avatar-ring {
+            width: 100px; height: 100px; border-radius: 50%;
+            border: 1.5px solid rgba(0,243,255,.5);
+            box-shadow: 0 0 30px rgba(0,243,255,.3), 0 0 60px rgba(0,243,255,.1);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            background: radial-gradient(circle, rgba(0,243,255,.08), transparent 70%);
+            font-family: 'Orbitron', monospace;
+            font-size: 1.7em; font-weight: 900;
+            color: var(--neon);
+            text-shadow: 0 0 16px rgba(0,243,255,.7);
+            animation: pulse 3s ease infinite;
+        }
+
+        .profile-details { text-align: left; flex: 1; }
+
+        .pname {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2em; font-weight: 900;
+            color: #fff; letter-spacing: 2px; margin-bottom: 16px;
+        }
+
+        .profile-row {
+            display: flex; align-items: baseline; gap: 14px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,243,255,.06);
+            font-size: .88em;
+        }
+
+        .profile-row:last-of-type { border-bottom: none; }
+
+        .profile-row .label {
+            font-family: 'Share Tech Mono', monospace;
+            color: rgba(0,243,255,.6);
+            min-width: 80px; font-size: .72em;
+            letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        .profile-row .value { color: #ccd8e8; }
+        .profile-row .value.hi { color: var(--neon); font-weight: 700; }
+
+        .online-badge {
+            margin-top: 12px;
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .7em; color: var(--green); letter-spacing: 1px;
+        }
+
+        /* ── STATS STRIP ── */
+        .stats-strip {
+            max-width: 740px; width: 100%;
+            display: grid; grid-template-columns: repeat(4,1fr);
+            border: 1px solid rgba(0,243,255,.12);
+            border-top: none;
+            animation: fadeUp .6s .65s ease both;
+            margin-bottom: 0;
+            position: relative; z-index: 1;
+        }
+
+        .stat-item {
+            padding: 14px 10px;
+            text-align: center;
+            border-right: 1px solid rgba(0,243,255,.1);
+        }
+
+        .stat-item:last-child { border-right: none; }
+
+        .stat-num {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.35em; font-weight: 900;
+            color: var(--neon);
+            text-shadow: 0 0 12px rgba(0,243,255,.4);
+        }
+
+        .stat-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .6em; color: var(--muted);
+            letter-spacing: 2px; text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        /* ── PROGRAMS SECTION ── */
+        .programs-section {
+            padding: 70px 0 90px;
+            display: flex; flex-direction: column; align-items: center;
+            position: relative; z-index: 1;
+        }
+
+        .section-header {
+            text-align: center; margin-bottom: 44px; padding: 0 20px;
+        }
+
+        .section-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .68em; letter-spacing: 5px;
+            color: var(--neon); text-transform: uppercase;
+            margin-bottom: 10px; opacity: .7;
+        }
+
+        .section-header h2 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.6em; font-weight: 900;
+            color: #fff; letter-spacing: 4px;
+        }
+
+        .section-header h2 span {
+            color: var(--neon);
+            text-shadow: 0 0 18px rgba(0,243,255,.4);
+        }
+
+        /* ── FILTER TABS ── */
+        .filter-tabs {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            justify-content: center; margin-bottom: 36px;
+            padding: 0 20px;
+        }
+
+        .ftab {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .68em; letter-spacing: 2px;
+            text-transform: uppercase; padding: 6px 16px;
+            border: 1px solid rgba(255,255,255,.1);
+            background: transparent; color: var(--muted);
+            cursor: pointer; transition: all .25s;
+        }
+
+        .ftab:hover { border-color: rgba(0,243,255,.4); color: var(--neon); }
+        .ftab.active { border-color: var(--neon); color: var(--neon); background: rgba(0,243,255,.06); }
+
+        /* ── CAROUSEL ── */
+        .carousel-wrapper {
+            position: relative;
+            width: 100%; max-width: 1140px;
+            padding: 0 72px;
+        }
+
+        .carousel-wrapper::before, .carousel-wrapper::after {
+            content: '';
+            position: absolute; top: 0; bottom: 0;
+            width: 80px; z-index: 2; pointer-events: none;
+        }
+
+        .carousel-wrapper::before { left: 72px;  background: linear-gradient(90deg, var(--dark), transparent); }
+        .carousel-wrapper::after  { right: 72px; background: linear-gradient(-90deg, var(--dark), transparent); }
+
+        .carousel-track-outer { overflow: hidden; width: 100%; }
+
+        .carousel-track {
+            display: flex; gap: 18px;
+            transition: transform .5s cubic-bezier(.25,1,.5,1);
+            will-change: transform;
+            padding: 12px 4px 24px;
+        }
+
+        /* ── PROGRAM CARD ── */
+        .prog-card {
+            flex: 0 0 210px;
+            background: rgba(8,13,22,0.98);
+            border: 1px solid rgba(0,243,255,.12);
+            text-decoration: none; color: var(--text);
+            display: flex; flex-direction: column;
+            position: relative; overflow: hidden;
+            transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+            cursor: pointer;
+        }
+
+        .prog-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--card-accent, var(--neon));
+            box-shadow: 0 0 10px var(--card-accent, var(--neon));
+        }
+
+        /* shine sweep */
+        .prog-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .prog-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0,243,255,.5);
+            box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 30px rgba(0,243,255,.08);
+        }
+
+        .prog-card.hidden { display: none; }
+
+        .prog-visual {
+            height: 120px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,.25);
+            border-bottom: 1px solid rgba(0,243,255,.08);
+            position: relative; overflow: hidden;
+        }
+
+        .prog-visual-bg {
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, var(--card-accent, rgba(0,243,255,.1)) 0%, transparent 70%);
+            opacity: .12;
+            transition: opacity .3s;
+        }
+
+        .prog-card:hover .prog-visual-bg { opacity: .28; }
+
+        .prog-icon-wrap {
+            position: relative; z-index: 1;
+            display: flex; flex-direction: column; align-items: center; gap: 7px;
+        }
+
+        .prog-big-icon {
+            font-size: 2.4em; line-height: 1;
+            filter: drop-shadow(0 0 8px var(--card-accent, rgba(0,243,255,.6)));
+            transition: transform .3s;
+        }
+
+        .prog-card:hover .prog-big-icon { transform: scale(1.1); }
+
+        .prog-num-badge {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .6em; letter-spacing: 2px;
+            color: rgba(255,255,255,.25);
+            background: rgba(0,0,0,.4);
+            padding: 2px 8px;
+            border: 1px solid rgba(255,255,255,.08);
+        }
+
+        .prog-body {
+            padding: 14px 15px 12px;
+            flex: 1; display: flex; flex-direction: column; gap: 7px;
+        }
+
+        .prog-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: .95em; font-weight: 700;
+            color: #dde8f5; letter-spacing: .4px;
+            line-height: 1.35; transition: color .3s;
+        }
+
+        .prog-card:hover .prog-name { color: #fff; }
+
+        .prog-desc {
+            font-size: .72em; color: #3d5060;
+            line-height: 1.65; letter-spacing: .3px; flex: 1;
+        }
+
+        .prog-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
+        .prog-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .6em; letter-spacing: 1px;
+            text-transform: uppercase; padding: 2px 7px;
+        }
+
+        .prog-tag.math   { color:#00f3ff; background:rgba(0,243,255,.06); border:1px solid rgba(0,243,255,.2); }
+        .prog-tag.logic  { color:#b400ff; background:rgba(180,0,255,.06); border:1px solid rgba(180,0,255,.2); }
+        .prog-tag.string { color:#ff6b35; background:rgba(255,107,53,.06); border:1px solid rgba(255,107,53,.2); }
+        .prog-tag.date   { color:#2ecc71; background:rgba(46,204,113,.06); border:1px solid rgba(46,204,113,.2); }
+        .prog-tag.theory { color:#f0c040; background:rgba(240,192,64,.06); border:1px solid rgba(240,192,64,.2); }
+
+        .prog-launch {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 9px 15px;
+            border-top: 1px solid rgba(0,243,255,.08);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .68em; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(0,243,255,.4);
+            transition: all .3s;
+            background: rgba(0,0,0,.15);
+        }
+
+        .prog-card:hover .prog-launch {
+            color: var(--neon);
+            background: rgba(0,243,255,.04);
+        }
+
+        .launch-arrow { transition: transform .3s; }
+        .prog-card:hover .launch-arrow { transform: translateX(5px); }
+
+        /* ── CAROUSEL BUTTONS ── */
+        .carousel-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            z-index: 10; width: 46px; height: 46px;
+            background: rgba(6,9,16,.95);
+            border: 1px solid rgba(0,243,255,.35);
+            color: var(--neon); font-size: 1.1em;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all .25s; font-family: inherit;
+        }
+
+        .carousel-btn:hover {
+            background: rgba(0,243,255,.1);
+            box-shadow: 0 0 20px rgba(0,243,255,.25);
+        }
+
+        .carousel-btn:disabled { opacity: .2; cursor: not-allowed; }
+        .carousel-btn.prev { left: 6px; }
+        .carousel-btn.next { right: 6px; }
+
+        /* ── DOTS ── */
+        .carousel-dots { display: flex; gap: 7px; justify-content: center; margin-top: 22px; }
+
+        .cdot {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: rgba(0,243,255,.15);
+            border: 1px solid rgba(0,243,255,.25);
+            cursor: pointer; transition: all .3s;
+        }
+
+        .cdot.active {
+            background: var(--neon);
+            box-shadow: 0 0 8px rgba(0,243,255,.6);
+            width: 18px; border-radius: 3px;
+        }
+
+        /* ── ABOUT PAGE ── */
+        .about-section {
+            padding: 90px 24px 80px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh;
+            position: relative; z-index: 1;
+        }
+
+        .about-hero {
+            text-align: center; max-width: 680px;
+            margin-bottom: 48px;
+            animation: fadeUp .5s ease both;
+        }
+
+        .about-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(1.8em, 4vw, 2.6em);
+            font-weight: 900; color: #fff; letter-spacing: 3px;
+            margin: 10px 0 14px;
+        }
+
+        .about-title .accent {
+            color: var(--neon);
+            text-shadow: 0 0 20px rgba(0,243,255,.4);
+        }
+
+        .about-lead {
+            color: #8899bb; font-size: .9em;
+            line-height: 1.85; letter-spacing: .5px;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 14px; max-width: 980px; width: 100%;
+        }
+
+        .about-card {
+            background: rgba(8,14,24,.96);
+            border: 1px solid rgba(0,243,255,.1);
+            border-top: 2px solid rgba(0,243,255,.3);
+            padding: 26px 28px;
+            transition: border-color .3s, box-shadow .3s;
+            animation: fadeUp .5s ease both;
+            position: relative;
+        }
+
+        .about-card:hover {
+            border-color: rgba(0,243,255,.35);
+            box-shadow: 0 0 30px rgba(0,243,255,.05);
+        }
+
+        .about-card.wide { grid-column: 1 / -1; }
+
+        .about-card:nth-child(1){ animation-delay:.1s; }
+        .about-card:nth-child(2){ animation-delay:.2s; }
+        .about-card:nth-child(3){ animation-delay:.3s; }
+        .about-card:nth-child(4){ animation-delay:.4s; }
+        .about-card:nth-child(5){ animation-delay:.5s; }
+
+        .ac-icon  { font-size:1.3em; color:var(--neon); text-shadow:0 0 10px rgba(0,243,255,.5); margin-bottom:4px; }
+        .ac-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size:.65em; letter-spacing:3px;
+            color:var(--muted); text-transform:uppercase; margin-bottom:10px;
+        }
+
+        .about-card h3 {
+            font-family: 'Orbitron', monospace;
+            font-size:.9em; color:#fff; font-weight:700;
+            margin-bottom:12px; letter-spacing:1px;
+        }
+
+        .about-card p { font-size:.84em; color:#8899aa; line-height:1.85; margin-bottom:10px; }
+        .about-card strong { color:#ccd8e8; }
+        .neon-text { color:var(--neon); text-shadow:0 0 6px rgba(0,243,255,.35); }
+
+        .tech-list { list-style:none; }
+        .tech-list li {
+            font-size:.83em; color:#8899aa;
+            padding:7px 0; border-bottom:1px solid rgba(0,243,255,.06); line-height:1.6;
+        }
+        .tech-list li:last-child { border-bottom:none; }
+
+        .dev-row {
+            display:flex; gap:20px; align-items:baseline;
+            padding:9px 0; border-bottom:1px solid rgba(0,243,255,.06); font-size:.84em;
+        }
+        .dev-row:last-child { border-bottom:none; }
+        .ac-key {
+            font-family:'Share Tech Mono',monospace;
+            color:var(--neon); min-width:100px;
+            font-size:.72em; letter-spacing:2px; text-transform:uppercase; opacity:.7;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            position: relative; z-index: 1;
+            text-align: center;
+            padding: 28px 20px;
+            border-top: 1px solid rgba(0,243,255,.1);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .68em; color: var(--muted); letter-spacing: 2px;
+        }
+
+        footer span { color: var(--neon); }
+
+        footer .heart { color: var(--neon3); }
+
+        /* ── SCROLL TO TOP ── */
+        #scrollTop {
+            position: fixed; bottom: 28px; right: 28px;
+            width: 42px; height: 42px;
+            background: rgba(6,9,16,.95);
+            border: 1px solid rgba(0,243,255,.3);
+            color: var(--neon); font-size: 1em;
+            cursor: pointer; z-index: 500;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity .3s, box-shadow .3s;
+        }
+
+        #scrollTop.show { opacity: 1; pointer-events: all; }
+        #scrollTop:hover { box-shadow: 0 0 20px rgba(0,243,255,.3); }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(6,9,16,.97);
+            border: 1px solid rgba(0,243,255,.3);
+            color: var(--neon);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .75em; letter-spacing: 2px;
+            padding: 10px 22px;
+            z-index: 5000;
+            opacity: 0; pointer-events: none;
+            transition: opacity .3s, transform .3s;
+        }
+
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 640px) {
+            nav { padding: 0 18px; }
+            .about-grid { grid-template-columns: 1fr; }
+            .about-card.wide { grid-column: 1; }
+            .profile-card { flex-direction: column; text-align: center; padding: 22px 18px; }
+            .profile-details { text-align: center; }
+            .profile-row { justify-content: center; }
+            .stats-strip { grid-template-columns: repeat(2,1fr); }
+            .carousel-wrapper { padding: 0 46px; }
+            .prog-card { flex: 0 0 178px; }
+            .carousel-btn { width: 36px; height: 36px; font-size: 1em; }
+            .ob-body { padding: 28px 22px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CURSOR -->
+    <div class="cursor-ring" id="cursorRing"></div>
+    <div class="cursor-dot"  id="cursorDot"></div>
+
+    <!-- PROGRESS BAR -->
+    <div id="progress-bar"></div>
+
+    <!-- SCROLL TO TOP -->
+    <button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ══ ONBOARDING ══ -->
+    <div id="onboarding">
+        <div class="ob-wrap">
+            <div class="ob-corner">
+                <div class="ob-scan"></div>
+                <div class="ob-top-bar">
+                    <div class="ob-dots">
+                        <div class="ob-dot r"></div>
+                        <div class="ob-dot y"></div>
+                        <div class="ob-dot g"></div>
+                    </div>
+                    <span>php_hub_v2.0 — boot sequence</span>
+                    <span id="ob-clock">--:--:--</span>
+                </div>
+                <div class="ob-body">
+                    <div class="ob-eyebrow">// system initializing</div>
+                    <h1 class="ob-title">PHP<span>HUB</span></h1>
+                    <p class="ob-sub">BCA Assignment Portfolio · NIELIT Imphal</p>
+                    <div class="ob-divider"></div>
+                    <ul class="ob-list">
+                        <li>10 PHP programs covering math, logic &amp; number theory</li>
+                        <li>Each card opens a dedicated PHP program page</li>
+                        <li>Filter programs by category using the tabs</li>
+                        <li>Requires a local PHP server (XAMPP / WAMP) to run</li>
+                    </ul>
+                    <button class="ob-btn" id="enterBtn">
+                        <span>Initialize System</span>
+                    </button>
+                </div>
+                <div class="ob-footer">
+                    <span>NIELIT IMPHAL · BCA SEM 4</span>
+                    <span id="ob-status">READY</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ NAV ══ -->
+    <nav>
+        <div class="logo">
+            <span class="logo-bracket">[</span>
+            <span class="logo-main">PHP</span><span class="logo-sub">HUB</span>
+            <span class="logo-bracket">]</span>
+        </div>
+        <div class="nav-right">
+            <div class="nav-links">
+                <a class="nav-link active" onclick="showPage('home')"  href="#">Home</a>
+                <a class="nav-link"        onclick="showPage('about')" href="#">About</a>
+                <a class="nav-link"        onclick="showPage('about')" href="programs.html">Programs</a>
+            </div>
+            <div class="nav-status">
+                <div class="status-dot"></div>
+                ONLINE
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════ HOME PAGE ══════════ -->
+    <div id="page-home">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-tag">// BCA 4th Semester · Web Development Assignment</div>
+            <h1 class="hero-title">
+                Welcome to My<br><span class="accent">Programs Hub</span>
+                <span class="glitch-clone" aria-hidden="true">Welcome to My<br>Programs Hub</span>
+            </h1>
+            <p class="hero-sub">10 PHP Programs &nbsp;·&nbsp; Logic &nbsp;·&nbsp; Mathematics &nbsp;·&nbsp; Number Theory</p>
+
+            <!-- PROFILE -->
+            <div class="profile-card">
+                <div class="avatar-ring">MB</div>
+                <div class="profile-details">
+                    <div class="pname">MAYENGBAM BIDYARANI</div>
+                    <div class="profile-row">
+                        <span class="label">Course</span>
+                        <span class="value">Bachelor of Computer Applications (BCA) — 4th Semester</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="label">College</span>
+                        <span class="value">NIELIT Imphal Deemed to be University</span>
+                    </div>
+                    <div class="profile-row">
+                        <span class="label">Subject</span>
+                        <span class="value hi">Web Development</span>
+                    </div>
+                    <div class="online-badge">
+                        <div class="status-dot"></div>
+                        All 10 Programs Ready
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="stats-strip">
+                <div class="stat-item">
+                    <div class="stat-num" id="count-programs">10</div>
+                    <div class="stat-label">Programs</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">5</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">PHP</div>
+                    <div class="stat-label">Language</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">4<span style="font-size:.6em;color:var(--muted)">th</span></div>
+                    <div class="stat-label">Semester</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROGRAMS -->
+        <section class="programs-section">
+            <div class="section-header">
+                <div class="section-tag">// select program</div>
+                <h2>List of <span>Programs</span></h2>
+            </div>
+
+            <!-- FILTER TABS -->
+            <div class="filter-tabs" id="filterTabs">
+                <button class="ftab active" data-cat="all">All</button>
+                <button class="ftab" data-cat="math">Math</button>
+                <button class="ftab" data-cat="logic">Logic</button>
+                <button class="ftab" data-cat="string">String</button>
+                <button class="ftab" data-cat="theory">Number Theory</button>
+                <button class="ftab" data-cat="date">Date</button>
+            </div>
+
+            <div class="carousel-wrapper">
+                <button class="carousel-btn prev" id="prevBtn" onclick="carouselMove(-1)">&#8592;</button>
+                <button class="carousel-btn next" id="nextBtn" onclick="carouselMove(1)">&#8594;</button>
+
+                <div class="carousel-track-outer">
+                    <div class="carousel-track" id="carouselTrack">
+
+                        <a class="prog-card" href="programs.html#0" style="--card-accent:#00f3ff;" data-cats="math logic">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">∑!</div>
+                                    <div class="prog-num-badge">01 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Factorial Calculator</div>
+                                <div class="prog-desc">Computes n! using iterative or recursive logic. Enter any positive integer to see the result.</div>
+                                <div class="prog-meta"><span class="prog-tag math">Math</span><span class="prog-tag logic">Recursion</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#1" style="--card-accent:#b400ff;" data-cats="theory math">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">φ∞</div>
+                                    <div class="prog-num-badge">02 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Fibonacci Sequence Generator</div>
+                                <div class="prog-desc">Generates the Fibonacci series up to N terms. Each number is the sum of the two before it.</div>
+                                <div class="prog-meta"><span class="prog-tag theory">Sequence</span><span class="prog-tag math">Series</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#2" style="--card-accent:#f0c040;" data-cats="theory">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">π★</div>
+                                    <div class="prog-num-badge">03 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Prime Number Checker</div>
+                                <div class="prog-desc">Determines whether an entered number is prime or composite using divisibility logic.</div>
+                                <div class="prog-meta"><span class="prog-tag theory">Number Theory</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#3" style="--card-accent:#2ecc71;" data-cats="logic math">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">±0</div>
+                                    <div class="prog-num-badge">04 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Real Number Checker</div>
+                                <div class="prog-desc">Classifies a number as positive, negative, or zero with a clear conditional check.</div>
+                                <div class="prog-meta"><span class="prog-tag logic">Pos/Neg</span><span class="prog-tag math">Zero</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#4" style="--card-accent:#00f3ff;" data-cats="logic math">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">2÷</div>
+                                    <div class="prog-num-badge">05 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Even or Odd Checker</div>
+                                <div class="prog-desc">Checks divisibility by 2 to determine whether a number is even or odd.</div>
+                                <div class="prog-meta"><span class="prog-tag logic">Logic</span><span class="prog-tag math">Basic</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#5" style="--card-accent:#ff6b35;" data-cats="string logic">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">⇄</div>
+                                    <div class="prog-num-badge">06 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Palindrome Checker</div>
+                                <div class="prog-desc">Reverses the input and compares it to the original to check for palindrome symmetry.</div>
+                                <div class="prog-meta"><span class="prog-tag string">String</span><span class="prog-tag logic">Logic</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#6" style="--card-accent:#f0c040;" data-cats="theory">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">n³</div>
+                                    <div class="prog-num-badge">07 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Armstrong Number Checker</div>
+                                <div class="prog-desc">Checks if a number equals the sum of its own digits each raised to the power of digit count.</div>
+                                <div class="prog-meta"><span class="prog-tag theory">Number Theory</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#7" style="--card-accent:#b400ff;" data-cats="math logic">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">Σd</div>
+                                    <div class="prog-num-badge">08 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Sum of Digits Calculator</div>
+                                <div class="prog-desc">Extracts each digit using modulo and loop, then sums them all together.</div>
+                                <div class="prog-meta"><span class="prog-tag math">Math</span><span class="prog-tag logic">Loops</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#8" style="--card-accent:#ff6b35;" data-cats="string logic">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">↺#</div>
+                                    <div class="prog-num-badge">09 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Reverse a Number</div>
+                                <div class="prog-desc">Uses modulo and division to reverse the digits of any integer entered by the user.</div>
+                                <div class="prog-meta"><span class="prog-tag string">String</span><span class="prog-tag logic">Logic</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                        <a class="prog-card" href="programs.html#9" style="--card-accent:#2ecc71;" data-cats="date logic">
+                            <div class="prog-visual">
+                                <div class="prog-visual-bg"></div>
+                                <div class="prog-icon-wrap">
+                                    <div class="prog-big-icon">📅</div>
+                                    <div class="prog-num-badge">10 / 10</div>
+                                </div>
+                            </div>
+                            <div class="prog-body">
+                                <div class="prog-name">Leap Year Checker</div>
+                                <div class="prog-desc">Applies the leap year rule — divisible by 4, except centuries, unless divisible by 400.</div>
+                                <div class="prog-meta"><span class="prog-tag date">Date</span><span class="prog-tag logic">Conditionals</span></div>
+                            </div>
+                            <div class="prog-launch"><span>Launch</span><span class="launch-arrow">&#8594;</span></div>
+                        </a>
+
+                    </div><!-- end track -->
+                </div>
+            </div>
+
+            <div class="carousel-dots" id="carouselDots"></div>
+        </section>
+
+    </div><!-- #page-home -->
+
+    <!-- ══════════ ABOUT PAGE ══════════ -->
+    <div id="page-about" style="display:none;">
+        <section class="about-section">
+            <div class="about-hero">
+                <div class="section-tag">// system info</div>
+                <h1 class="about-title">About <span class="accent">PHP HUB</span></h1>
+                <p class="about-lead">A futuristic academic portfolio showcasing 10 PHP programs built for the Web Development subject at NIELIT Imphal Deemed to be University.</p>
+            </div>
+
+            <div class="about-grid">
+
+                <div class="about-card wide">
+                    <div class="ac-icon">◈</div>
+                    <div class="ac-label">// what is this</div>
+                    <h3>PHP Programs Hub</h3>
+                    <p>PHP HUB is a web-based assignment portfolio created by <strong>Mayengbam Bidyarani</strong>, a BCA 4th Semester student at NIELIT Imphal Deemed to be University. This hub serves as a central launchpad for 10 individual PHP programs developed as part of the <span class="neon-text">Web Development</span> curriculum.</p>
+                    <p>Each program demonstrates a specific concept in PHP programming — from basic arithmetic logic to number theory algorithms — all styled with a futuristic cyber aesthetic.</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="ac-icon">⬡</div>
+                    <div class="ac-label">// purpose</div>
+                    <h3>Why It Was Built</h3>
+                    <p>This project was created to fulfill the practical assignment requirements for the Web Development subject. It demonstrates server-side logic using PHP, organizing multiple programs under a single polished interface.</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="ac-icon">◎</div>
+                    <div class="ac-label">// tech stack</div>
+                    <h3>Technologies Used</h3>
+                    <ul class="tech-list">
+                        <li><span class="neon-text">PHP</span> — Server-side logic &amp; program execution</li>
+                        <li><span class="neon-text">HTML5</span> — Page structure &amp; semantic markup</li>
+                        <li><span class="neon-text">CSS3</span> — Futuristic styling, animations &amp; layout</li>
+                        <li><span class="neon-text">JavaScript</span> — Carousel, filtering &amp; interactivity</li>
+                        <li><span class="neon-text">XAMPP / WAMP</span> — Local PHP server environment</li>
+                    </ul>
+                </div>
+
+                <div class="about-card">
+                    <div class="ac-icon">▦</div>
+                    <div class="ac-label">// programs covered</div>
+                    <h3>Topics Covered</h3>
+                    <ul class="tech-list">
+                        <li>Factorial &amp; Fibonacci (Recursion / Series)</li>
+                        <li>Prime &amp; Armstrong (Number Theory)</li>
+                        <li>Even / Odd &amp; Real Number (Conditionals)</li>
+                        <li>Palindrome &amp; Reverse (String Logic)</li>
+                        <li>Sum of Digits &amp; Leap Year (Math / Dates)</li>
+                    </ul>
+                </div>
+
+                <div class="about-card wide">
+                    <div class="ac-icon">◉</div>
+                    <div class="ac-label">// student profile</div>
+                    <h3>Developer Info</h3>
+                    <div class="dev-row"><span class="ac-key">Name</span><span>Mayengbam Bidyarani</span></div>
+                    <div class="dev-row"><span class="ac-key">Course</span><span>BCA — 4th Semester</span></div>
+                    <div class="dev-row"><span class="ac-key">Institution</span><span>NIELIT Imphal Deemed to be University</span></div>
+                    <div class="dev-row"><span class="ac-key">Subject</span><span class="neon-text">Web Development</span></div>
+                    <div class="dev-row"><span class="ac-key">Programs</span><span>10 PHP Applications</span></div>
+                </div>
+
+            </div>
+        </section>
+    </div><!-- #page-about -->
+
+    <footer>
+        <span>PHP HUB</span> — MAYENGBAM BIDYARANI &nbsp;·&nbsp; NIELIT IMPHAL &nbsp;·&nbsp; BCA SEM 4 &nbsp;·&nbsp; Built with <span class="heart">♥</span>
+    </footer>
+
+    <!-- ══ SCRIPTS ══ -->
+    <script>
+    /* ── CURSOR ── */
+    (function(){
+        const ring = document.getElementById('cursorRing');
+        const dot  = document.getElementById('cursorDot');
+        let rx=0,ry=0, mx=0,my=0;
+
+        document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+
+        function lerp(a,b,t){ return a+(b-a)*t; }
+
+        (function ani(){
+            rx = lerp(rx, mx, 0.14);
+            ry = lerp(ry, my, 0.14);
+            ring.style.left = rx+'px';
+            ring.style.top  = ry+'px';
+            dot.style.left  = mx+'px';
+            dot.style.top   = my+'px';
+            requestAnimationFrame(ani);
+        })();
+
+        document.querySelectorAll('a,button,.ftab,.cdot').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                ring.style.width = '48px';
+                ring.style.height = '48px';
+                ring.style.borderColor = 'rgba(0,243,255,1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                ring.style.width  = '28px';
+                ring.style.height = '28px';
+                ring.style.borderColor = 'rgba(0,243,255,0.6)';
+            });
+        });
+    })();
+
+    /* ── ONBOARDING CLOCK ── */
+    (function(){
+        const clk = document.getElementById('ob-clock');
+        function tick(){
+            const d = new Date();
+            clk.textContent = [d.getHours(),d.getMinutes(),d.getSeconds()]
+                .map(n=>String(n).padStart(2,'0')).join(':');
+        }
+        tick(); setInterval(tick,1000);
+    })();
+
+    /* ── ONBOARDING ENTER ── */
+    document.getElementById('enterBtn').addEventListener('click', () => {
+        const ob = document.getElementById('onboarding');
+        ob.classList.add('hide');
+        setTimeout(() => { ob.style.display = 'none'; }, 700);
+    });
+
+    /* ── SCROLL PROGRESS ── */
+    const progressBar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+        const total = document.body.scrollHeight - window.innerHeight;
+        progressBar.style.transform = 'scaleX(' + (window.scrollY / total) + ')';
+
+        // scroll to top btn
+        document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 300);
+    });
+
+    /* ── PAGE SWITCHING ── */
+    function showPage(page) {
+        document.getElementById('page-home').style.display  = page==='home'  ? 'block' : 'none';
+        document.getElementById('page-about').style.display = page==='about' ? 'block' : 'none';
+        document.querySelectorAll('.nav-link').forEach(l => {
+            l.classList.toggle('active', l.textContent.trim().toLowerCase() === page);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ── TOAST ── */
+    function showToast(msg, dur=2400) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), dur);
+    }
+
+    /* ── FILTER TABS ── */
+    const filterTabs = document.getElementById('filterTabs');
+    filterTabs.addEventListener('click', e => {
+        const btn = e.target.closest('.ftab');
+        if (!btn) return;
+        document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const cat = btn.dataset.cat;
+        const allCards = document.querySelectorAll('.prog-card');
+        let visible = 0;
+
+        allCards.forEach(card => {
+            const cats = card.dataset.cats || '';
+            const show = cat === 'all' || cats.includes(cat);
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+
+        showToast(visible + ' program' + (visible!==1?'s':'') + ' matched');
+        goTo(0); // reset carousel position
+    });
+
+    /* ── CAROUSEL ── */
+    const track    = document.getElementById('carouselTrack');
+    const prevBtn  = document.getElementById('prevBtn');
+    const nextBtn  = document.getElementById('nextBtn');
+    const dotsWrap = document.getElementById('carouselDots');
+    let current    = 0;
+
+    const allCards = Array.from(track.querySelectorAll('.prog-card'));
+
+    function visibleCards() { return allCards.filter(c => !c.classList.contains('hidden')); }
+    function cardW()        { const c = visibleCards()[0]; return c ? c.offsetWidth + 18 : 228; }
+    function visibleCount() { return Math.max(1, Math.floor(track.parentElement.offsetWidth / cardW())); }
+
+    function buildDots() {
+        dotsWrap.innerHTML = '';
+        const vc = visibleCards();
+        for (let i = 0; i < vc.length; i++) {
+            const d = document.createElement('div');
+            d.className = 'cdot' + (i === current ? ' active' : '');
+            d.onclick = () => goTo(i);
+            dotsWrap.appendChild(d);
+        }
+    }
+
+    function goTo(idx) {
+        const vc  = visibleCards();
+        const max = Math.max(0, vc.length - visibleCount());
+        current = Math.max(0, Math.min(idx, max));
+
+        // offset = sum of widths of all hidden cards before current visible index
+        // simpler: just translate by current * cardW
+        track.style.transform = 'translateX(-' + (current * cardW()) + 'px)';
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current >= max;
+
+        dotsWrap.querySelectorAll('.cdot').forEach((d, i) => d.classList.toggle('active', i === current));
+        buildDots();
+    }
+
+    function carouselMove(dir) { goTo(current + dir); }
+
+    // build initial dots
+    buildDots();
+    goTo(0);
+
+    window.addEventListener('resize', () => goTo(current));
+
+    // touch/swipe
+    let startX = 0;
+    track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, {passive:true});
+    track.addEventListener('touchend',   e => {
+        const diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 40) carouselMove(diff > 0 ? 1 : -1);
+    });
+
+    // keyboard arrows (when home page visible)
+    document.addEventListener('keydown', e => {
+        if (document.getElementById('page-home').style.display === 'none') return;
+        if (e.key === 'ArrowRight') carouselMove(1);
+        if (e.key === 'ArrowLeft')  carouselMove(-1);
+    });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP Programs — PHP HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --neon:   #00f3ff;
+            --neon2:  #b400ff;
+            --neon3:  #ff6b35;
+            --green:  #2ecc71;
+            --gold:   #f0c040;
+            --dark:   #060910;
+            --dark2:  #0a0f1a;
+            --panel:  rgba(10,18,30,0.94);
+            --text:   #dde6f0;
+            --muted:  #445566;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Rajdhani', 'Share Tech Mono', monospace;
+            background-color: var(--dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image:
+                linear-gradient(rgba(0,243,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,243,255,0.025) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none; z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed; inset: 0;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px
+            );
+            pointer-events: none; z-index: 0;
+        }
+
+        @keyframes fadeUp  { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+        @keyframes blink   { 0%,100%{opacity:1;} 50%{opacity:.2;} }
+        @keyframes pulse   { 0%,100%{box-shadow:0 0 8px var(--neon);} 50%{box-shadow:0 0 22px var(--neon),0 0 40px rgba(0,243,255,.25);} }
+        @keyframes slideIn { from{opacity:0;transform:translateX(-16px);} to{opacity:1;transform:translateX(0);} }
+        @keyframes resultIn{ from{opacity:0;transform:translateY(12px) scale(.97);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+        /* ═══════════ NAV ═══════════ */
+        nav.hub-nav {
+            position: fixed; top: 0; width: 100%;
+            height: 60px;
+            background: rgba(6,9,16,.96);
+            border-bottom: 1px solid rgba(0,243,255,.2);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 44px; z-index: 1000;
+            backdrop-filter: blur(16px);
+        }
+
+        .nav-logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.05em; font-weight: 900;
+            color: #fff; letter-spacing: 3px;
+            text-decoration: none;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .nav-logo .lb  { color: var(--neon); opacity: .4; font-size: .8em; }
+        .nav-logo .lm  { color: var(--neon); text-shadow: 0 0 12px rgba(0,243,255,.5); }
+        .nav-logo .ls  { color: var(--neon2); text-shadow: 0 0 12px rgba(180,0,255,.5); }
+
+        .nav-center {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .68em; color: var(--muted); letter-spacing: 2px;
+        }
+
+        .nav-center span { color: var(--neon); }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .back-btn {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .7em; letter-spacing: 2px; text-transform: uppercase;
+            text-decoration: none; color: var(--muted);
+            border: 1px solid rgba(0,243,255,.2);
+            padding: 6px 16px;
+            display: flex; align-items: center; gap: 8px;
+            transition: all .25s;
+            position: relative; overflow: hidden;
+        }
+
+        .back-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: rgba(0,243,255,.06);
+            transform: translateX(-101%);
+            transition: transform .3s ease;
+        }
+
+        .back-btn:hover { color: var(--neon); border-color: rgba(0,243,255,.5); }
+        .back-btn:hover::before { transform: translateX(0); }
+        .back-btn .arr { transition: transform .25s; }
+        .back-btn:hover .arr { transform: translateX(-4px); }
+
+        .nav-status {
+            display: flex; align-items: center; gap: 6px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .65em; color: var(--muted); letter-spacing: 1.5px;
+        }
+
+        .status-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--green); box-shadow: 0 0 8px var(--green);
+            animation: blink 2s infinite;
+        }
+
+        /* ═══════════ PROGRESS BAR ═══════════ */
+        #prog-bar {
+            position: fixed; top: 60px; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon), var(--neon2));
+            transform-origin: left; transform: scaleX(0);
+            z-index: 999; box-shadow: 0 0 8px var(--neon);
+            transition: transform .1s linear;
+        }
+
+        /* ═══════════ LAYOUT ═══════════ */
+        .page-wrap {
+            position: relative; z-index: 1;
+            padding-top: 60px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        /* ═══════════ SIDEBAR ═══════════ */
+        .sidebar {
+            border-right: 1px solid rgba(0,243,255,.1);
+            padding: 28px 0;
+            position: sticky; top: 60px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+            background: rgba(6,9,16,.6);
+            backdrop-filter: blur(8px);
+        }
+
+        .sidebar::-webkit-scrollbar { width: 3px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(0,243,255,.2); }
+
+        .sb-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .6em; letter-spacing: 4px; text-transform: uppercase;
+            color: var(--muted); padding: 0 22px 14px;
+        }
+
+        .sb-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 22px;
+            cursor: pointer;
+            transition: all .2s;
+            border-left: 2px solid transparent;
+            position: relative;
+        }
+
+        .sb-item:hover  { background: rgba(0,243,255,.03); }
+
+        .sb-item.active {
+            background: rgba(0,243,255,.06);
+            border-left-color: var(--neon);
+        }
+
+        .sb-num {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .6em; color: var(--muted);
+            min-width: 22px; letter-spacing: 1px;
+        }
+
+        .sb-item.active .sb-num { color: var(--neon); }
+
+        .sb-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            border: 1px solid var(--muted);
+            flex-shrink: 0; transition: all .2s;
+        }
+
+        .sb-item.active .sb-dot {
+            background: var(--neon);
+            border-color: var(--neon);
+            box-shadow: 0 0 8px rgba(0,243,255,.6);
+        }
+
+        .sb-name {
+            font-size: .84em; color: #8899bb;
+            line-height: 1.3; transition: color .2s;
+        }
+
+        .sb-item.active .sb-name,
+        .sb-item:hover  .sb-name { color: #fff; }
+
+        /* ═══════════ MAIN CONTENT ═══════════ */
+        .main {
+            padding: 36px 44px 80px;
+            max-width: 860px;
+        }
+
+        /* ═══════════ PROGRAM PANEL ═══════════ */
+        .prog-panel { display: none; animation: fadeUp .4s ease both; }
+        .prog-panel.active { display: block; }
+
+        /* breadcrumb */
+        .breadcrumb {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .62em; color: var(--muted);
+            letter-spacing: 2px; margin-bottom: 16px;
+        }
+
+        .breadcrumb .bc-link { color: rgba(0,243,255,.45); cursor: pointer; }
+        .breadcrumb .bc-link:hover { color: var(--neon); }
+        .breadcrumb .sep { margin: 0 8px; opacity: .35; }
+
+        /* panel header */
+        .ph-top {
+            display: flex; align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .ph-num {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .65em; letter-spacing: 3px;
+            color: rgba(0,243,255,.5); text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .ph-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(1.3em,3vw,1.9em); font-weight: 900;
+            color: #fff; letter-spacing: 2px; margin-bottom: 6px;
+        }
+
+        .ph-title .accent { text-shadow: 0 0 20px rgba(0,243,255,.4); }
+
+        .ph-desc {
+            font-size: .88em; color: var(--muted);
+            letter-spacing: .5px; margin-bottom: 22px;
+        }
+
+        .ph-tags { display: flex; gap: 6px; margin-bottom: 28px; }
+
+        .ph-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .6em; letter-spacing: 1.5px; text-transform: uppercase;
+            padding: 3px 9px;
+        }
+
+        .ph-tag.math   { color:#00f3ff; border:1px solid rgba(0,243,255,.25); background:rgba(0,243,255,.06); }
+        .ph-tag.logic  { color:#b400ff; border:1px solid rgba(180,0,255,.25); background:rgba(180,0,255,.06); }
+        .ph-tag.string { color:#ff6b35; border:1px solid rgba(255,107,53,.25); background:rgba(255,107,53,.06); }
+        .ph-tag.date   { color:#2ecc71; border:1px solid rgba(46,204,113,.25); background:rgba(46,204,113,.06); }
+        .ph-tag.theory { color:#f0c040; border:1px solid rgba(240,192,64,.25); background:rgba(240,192,64,.06); }
+
+        .panel-divider {
+            height: 1px; margin-bottom: 28px;
+            background: linear-gradient(90deg, rgba(0,243,255,.3), transparent);
+            opacity: .3;
+        }
+
+        /* ═══ PROGRAM CARD ═══ */
+        .prog-card {
+            background: rgba(8,14,24,.98);
+            border: 1px solid rgba(0,243,255,.12);
+            border-top: 2px solid var(--card-color, var(--neon));
+            padding: 30px 32px;
+            margin-bottom: 22px;
+            position: relative;
+            animation: slideIn .35s ease both;
+        }
+
+        .prog-card::after {
+            content: '';
+            position: absolute; bottom: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 0 12px 12px;
+            border-color: transparent transparent rgba(0,243,255,.15) transparent;
+        }
+
+        .card-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .62em; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 18px;
+        }
+
+        /* ═══ FORM ELEMENTS ═══ */
+        .hub-form { display: flex; flex-direction: column; gap: 16px; }
+
+        .form-row { display: flex; flex-direction: column; gap: 6px; }
+
+        .form-row label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .72em; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(0,243,255,.6);
+        }
+
+        .hub-input {
+            background: rgba(0,0,0,.4);
+            border: 1px solid rgba(0,243,255,.2);
+            color: var(--neon);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1em; letter-spacing: 1px;
+            padding: 11px 16px;
+            outline: none;
+            transition: border-color .25s, box-shadow .25s;
+            width: 100%;
+        }
+
+        .hub-input:focus {
+            border-color: rgba(0,243,255,.6);
+            box-shadow: 0 0 16px rgba(0,243,255,.1), inset 0 0 12px rgba(0,243,255,.04);
+        }
+
+        .hub-input::placeholder { color: rgba(0,243,255,.2); }
+
+        .hub-btn {
+            align-self: flex-start;
+            background: transparent;
+            color: var(--neon);
+            border: 1px solid rgba(0,243,255,.5);
+            padding: 11px 30px;
+            font-family: 'Orbitron', monospace;
+            font-size: .8em; font-weight: 700;
+            letter-spacing: 3px; text-transform: uppercase;
+            cursor: pointer;
+            position: relative; overflow: hidden;
+            transition: color .3s, box-shadow .3s;
+        }
+
+        .hub-btn::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--neon);
+            transform: translateX(-101%);
+            transition: transform .3s ease; z-index: 0;
+        }
+
+        .hub-btn:hover { color: var(--dark); box-shadow: 0 0 24px rgba(0,243,255,.25); }
+        .hub-btn:hover::before { transform: translateX(0); }
+        .hub-btn span { position: relative; z-index: 1; }
+
+        .hub-btn:active { transform: scale(.97); }
+
+        /* ═══ RESULT BOX ═══ */
+        .result-box {
+            display: none;
+            background: rgba(0,243,255,.03);
+            border: 1px solid rgba(0,243,255,.2);
+            border-left: 3px solid var(--neon);
+            padding: 16px 20px;
+            margin-top: 18px;
+            animation: resultIn .35s ease both;
+        }
+
+        .result-box.show { display: block; }
+
+        .result-box.error {
+            border-left-color: var(--neon3);
+            background: rgba(255,107,53,.03);
+            border-color: rgba(255,107,53,.2);
+        }
+
+        .result-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .6em; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1em; font-weight: 700;
+            color: var(--neon);
+            text-shadow: 0 0 10px rgba(0,243,255,.4);
+            word-break: break-all;
+        }
+
+        .result-sub {
+            font-size: .8em; color: var(--muted);
+            margin-top: 6px; font-family: 'Share Tech Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        /* fibonacci sequence display */
+        .fib-seq {
+            display: flex; flex-wrap: wrap; gap: 6px;
+            margin-top: 10px;
+        }
+
+        .fib-chip {
+            font-family: 'Orbitron', monospace;
+            font-size: .75em;
+            color: var(--neon);
+            background: rgba(0,243,255,.06);
+            border: 1px solid rgba(0,243,255,.2);
+            padding: 4px 10px;
+            animation: fadeUp .3s ease both;
+        }
+
+        /* ═══ EXPLANATION CARD ═══ */
+        .explain-card {
+            background: rgba(8,14,24,.98);
+            border: 1px solid rgba(0,243,255,.08);
+            padding: 24px 28px;
+        }
+
+        .explain-label {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .62em; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .explain-label::after {
+            content: '';
+            flex: 1; height: 1px;
+            background: rgba(0,243,255,.1);
+        }
+
+        .explain-card h4 {
+            font-family: 'Orbitron', monospace;
+            font-size: .88em; color: rgba(0,243,255,.8);
+            margin-bottom: 10px; letter-spacing: 1px;
+        }
+
+        .explain-card p {
+            font-size: .87em; color: #7788aa;
+            line-height: 1.85; letter-spacing: .3px;
+        }
+
+        .explain-card p code {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--neon); font-size: .9em;
+            background: rgba(0,243,255,.07);
+            padding: 1px 5px; border: 1px solid rgba(0,243,255,.15);
+        }
+
+        /* ═══ NAV ARROWS ═══ */
+        .prog-nav-row {
+            display: flex; justify-content: space-between; gap: 12px;
+            margin-top: 30px;
+        }
+
+        .pnav-btn {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .7em; letter-spacing: 2px; text-transform: uppercase;
+            border: 1px solid rgba(0,243,255,.2);
+            background: transparent; color: var(--muted);
+            padding: 9px 18px;
+            cursor: pointer; transition: all .25s;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .pnav-btn:hover { color: var(--neon); border-color: rgba(0,243,255,.5); background: rgba(0,243,255,.04); }
+        .pnav-btn:disabled { opacity: .2; cursor: not-allowed; }
+
+        /* ═══ MOBILE PROGRAM SELECTOR ═══ */
+        .mobile-select-wrap {
+            display: none;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(0,243,255,.1);
+            background: rgba(6,9,16,.9);
+        }
+
+        .mobile-select {
+            width: 100%;
+            background: rgba(0,0,0,.5);
+            border: 1px solid rgba(0,243,255,.2);
+            color: var(--neon);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .78em; letter-spacing: 1px;
+            padding: 9px 12px; outline: none;
+        }
+
+        /* ═══ FOOTER ═══ */
+        footer.hub-footer {
+            position: relative; z-index: 1;
+            text-align: center; padding: 24px 20px;
+            border-top: 1px solid rgba(0,243,255,.08);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: .63em; color: var(--muted); letter-spacing: 2px;
+            grid-column: 1 / -1;
+        }
+
+        footer.hub-footer span { color: var(--neon); }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 760px) {
+            .page-wrap { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .mobile-select-wrap { display: block; }
+            .main { padding: 24px 20px 60px; }
+            nav.hub-nav { padding: 0 16px; }
+            .nav-center { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="prog-bar"></div>
+
+    <!-- ═══ NAV ═══ -->
+    <nav class="hub-nav">
+        <a class="nav-logo" href="index.html">
+            <span class="lb">[</span><span class="lm">PHP</span><span class="ls">HUB</span><span class="lb">]</span>
+        </a>
+        <div class="nav-center">BCA 4th Sem &nbsp;·&nbsp; <span>Web Development</span> &nbsp;·&nbsp; NIELIT Imphal</div>
+        <div class="nav-right">
+            <a class="back-btn" href="index.html">
+                <span class="arr">&#8592;</span> Back to Hub
+            </a>
+            <div class="nav-status"><div class="status-dot"></div> ONLINE</div>
+        </div>
+    </nav>
+
+    <!-- ═══ MOBILE SELECTOR ═══ -->
+    <div class="mobile-select-wrap">
+        <select class="mobile-select" id="mobileSelect" onchange="loadProgram(this.value)">
+            <option value="0">01 — Factorial Calculator</option>
+            <option value="1">02 — Fibonacci Sequence</option>
+            <option value="2">03 — Prime Number Checker</option>
+            <option value="3">04 — Real Number Checker</option>
+            <option value="4">05 — Even or Odd Checker</option>
+            <option value="5">06 — Palindrome Checker</option>
+            <option value="6">07 — Armstrong Number</option>
+            <option value="7">08 — Sum of Digits</option>
+            <option value="8">09 — Reverse a Number</option>
+            <option value="9">10 — Leap Year Checker</option>
+        </select>
+    </div>
+
+    <!-- ═══ MAIN LAYOUT ═══ -->
+    <div class="page-wrap">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sb-label">// programs</div>
+            <div id="sidebarList"></div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main" id="mainArea">
+            <!-- Panels injected by JS -->
+        </main>
+
+    </div>
+
+    <footer class="hub-footer">
+        <span>PHP HUB</span> — MAYENGBAM BIDYARANI &nbsp;·&nbsp; NIELIT IMPHAL &nbsp;·&nbsp; BCA SEM 4
+    </footer>
+
+    <!-- ═══════════════════════════════════════════
+         ALL 10 PROGRAM DEFINITIONS
+    ═══════════════════════════════════════════ -->
+    <script>
+    const PROGRAMS = [
+        {
+            num: '01', title: 'Factorial', titleAccent: 'Calculator',
+            desc: 'Computes n! — the product of all positive integers up to n.',
+            tags: [{label:'Math', cls:'math'},{label:'Recursion', cls:'logic'}],
+            accent: '#00f3ff',
+            fields: [
+                { id:'fact_n', label:'Enter a positive integer (n)', type:'number', min:0, placeholder:'e.g. 5' }
+            ],
+            run(vals) {
+                const n = parseInt(vals.fact_n);
+                if (isNaN(n) || n < 0) return { error: 'Please enter a non-negative integer.' };
+                let factorial = 1;
+                for (let x = n; x >= 1; x--) factorial *= x;
+                return {
+                    label: 'Result',
+                    value: `${n}! = ${factorial.toLocaleString()}`,
+                    sub: n <= 1 ? 'Base case' : `Product of integers from 1 to ${n}`
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `The factorial of a non-negative integer <code>n</code>, written <code>n!</code>, is the product of all positive integers ≤ n. A <code>for</code> loop multiplies a running total by every integer descending from <code>n</code> down to 1. By definition, <code>0! = 1</code>.`
+            }
+        },
+        {
+            num: '02', title: 'Fibonacci', titleAccent: 'Sequence',
+            desc: 'Generates the Fibonacci series up to N terms.',
+            tags: [{label:'Sequence', cls:'theory'},{label:'Series', cls:'math'}],
+            accent: '#b400ff',
+            fields: [
+                { id:'fib_n', label:'Number of terms', type:'number', min:1, placeholder:'e.g. 10' }
+            ],
+            run(vals) {
+                const n = parseInt(vals.fib_n);
+                if (isNaN(n) || n < 1) return { error: 'Please enter a positive integer.' };
+                let seq = [], a = 0, b = 1;
+                for (let i = 0; i < n; i++) {
+                    seq.push(a);
+                    [a, b] = [b, a + b];
+                }
+                return { label: 'Sequence', fib: seq };
+            },
+            explain: {
+                title: 'How it works',
+                text: `The Fibonacci sequence starts with <code>0</code> and <code>1</code>. Each subsequent number is the sum of the previous two. The program uses two variables that shift forward — <code>a</code> becomes <code>b</code>, and <code>b</code> becomes <code>a + b</code> — repeating for each term.`
+            }
+        },
+        {
+            num: '03', title: 'Prime Number', titleAccent: 'Checker',
+            desc: 'Determines whether a number is prime or composite.',
+            tags: [{label:'Number Theory', cls:'theory'}],
+            accent: '#f0c040',
+            fields: [
+                { id:'prime_n', label:'Enter a number (≥ 2)', type:'number', min:2, placeholder:'e.g. 17' }
+            ],
+            run(vals) {
+                const n = parseInt(vals.prime_n);
+                if (isNaN(n) || n < 2) return { error: 'Please enter an integer ≥ 2.' };
+                let isPrime = true;
+                for (let i = 2; i <= Math.floor(n / 2); i++) {
+                    if (n % i === 0) { isPrime = false; break; }
+                }
+                return {
+                    label: 'Result',
+                    value: isPrime ? `${n} is a Prime Number` : `${n} is NOT a Prime Number`,
+                    sub: isPrime
+                        ? `Divisible only by 1 and ${n}`
+                        : `Has factors other than 1 and itself`,
+                    isPositive: isPrime
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `A prime number is divisible only by <code>1</code> and itself. The program checks every integer from <code>2</code> up to <code>n/2</code> using the modulo (<code>%</code>) operator. If any divide evenly, the number is composite. Checking up to <code>n/2</code> is sufficient because any factor larger than that has a corresponding factor smaller than it.`
+            }
+        },
+        {
+            num: '04', title: 'Real Number', titleAccent: 'Checker',
+            desc: 'Classifies a number as positive, negative, or zero.',
+            tags: [{label:'Conditionals', cls:'logic'},{label:'Math', cls:'math'}],
+            accent: '#2ecc71',
+            fields: [
+                { id:'real_n', label:'Enter a real number', type:'text', placeholder:'e.g. -3.14 or 0 or 7' }
+            ],
+            run(vals) {
+                const raw = vals.real_n.trim();
+                const n = parseFloat(raw);
+                if (isNaN(n) || raw === '') return { error: 'Please enter a valid number.' };
+                let label, sub;
+                if (n > 0)      { label = `${n} is a Positive Real Number`; sub = 'Greater than zero'; }
+                else if (n < 0) { label = `${n} is a Negative Real Number`; sub = 'Less than zero'; }
+                else             { label = `The number is Zero`;              sub = 'Neither positive nor negative'; }
+                return { label: 'Result', value: label, sub, isPositive: n >= 0 };
+            },
+            explain: {
+                title: 'How it works',
+                text: `The program first validates the input using <code>is_numeric()</code> to ensure it is a valid real number. It then uses an <code>if / else if / else</code> chain to compare the value against zero — checking for positive, negative, and zero conditions respectively.`
+            }
+        },
+        {
+            num: '05', title: 'Even or Odd', titleAccent: 'Checker',
+            desc: 'Checks if a number is even or odd using the modulo operator.',
+            tags: [{label:'Logic', cls:'logic'},{label:'Basic', cls:'math'}],
+            accent: '#00f3ff',
+            fields: [
+                { id:'eo_n', label:'Enter a whole number', type:'number', placeholder:'e.g. 42' }
+            ],
+            run(vals) {
+                const n = parseInt(vals.eo_n);
+                if (isNaN(n)) return { error: 'Please enter a whole number.' };
+                const isEven = n % 2 === 0;
+                return {
+                    label: 'Result',
+                    value: isEven ? `${n} is an EVEN number` : `${n} is an ODD number`,
+                    sub: `${n} ÷ 2 = ${Math.floor(n/2)} remainder ${Math.abs(n % 2)}`,
+                    isPositive: true
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `The modulo operator (<code>%</code>) returns the remainder of division. If <code>n % 2 === 0</code>, the number divides evenly by 2 and is even. Any other remainder (which can only be 1 for whole numbers) means it is odd.`
+            }
+        },
+        {
+            num: '06', title: 'Palindrome', titleAccent: 'Checker',
+            desc: 'Checks whether a word, phrase, or number reads the same forwards and backwards.',
+            tags: [{label:'String', cls:'string'},{label:'Logic', cls:'logic'}],
+            accent: '#ff6b35',
+            fields: [
+                { id:'pal_str', label:'Enter a string or number', type:'text', placeholder:'e.g. racecar or 12321' }
+            ],
+            run(vals) {
+                const str = String(vals.pal_str).trim();
+                if (!str) return { error: 'Please enter a value.' };
+                const rev = str.split('').reverse().join('');
+                const isPalin = str === rev;
+                return {
+                    label: 'Result',
+                    value: isPalin ? `"${str}" is a Palindrome!` : `"${str}" is NOT a Palindrome`,
+                    sub: `Reversed: "${rev}"`,
+                    isPositive: isPalin
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `A palindrome reads the same forwards and backwards (e.g., <code>racecar</code>, <code>12321</code>). The program reverses the input using <code>strrev()</code> and compares it to the original with strict equality (<code>===</code>).`
+            }
+        },
+        {
+            num: '07', title: 'Armstrong Number', titleAccent: 'Checker',
+            desc: 'Checks if a number equals the sum of its digits each raised to the power of the digit count.',
+            tags: [{label:'Number Theory', cls:'theory'}],
+            accent: '#f0c040',
+            fields: [
+                { id:'arm_n', label:'Enter a number', type:'number', min:0, placeholder:'e.g. 153 or 9474' }
+            ],
+            run(vals) {
+                const num = parseInt(vals.arm_n);
+                if (isNaN(num) || num < 0) return { error: 'Please enter a non-negative integer.' };
+                const digits = String(num).split('').map(Number);
+                const power  = digits.length;
+                const sum    = digits.reduce((acc, d) => acc + Math.pow(d, power), 0);
+                const isArm  = num === sum;
+                return {
+                    label: 'Result',
+                    value: isArm ? `${num} is an Armstrong Number!` : `${num} is NOT an Armstrong Number`,
+                    sub: `${digits.join(' + ')
+                            .replace(/(\d+)/g, (_,d,i) => `${d}^${power}`)} = ${sum}${!isArm ? ` ≠ ${num}` : ''}`,
+                    isPositive: isArm
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `An Armstrong (narcissistic) number equals the sum of its own digits each raised to the power of the number of digits. For example, <code>153 = 1³ + 5³ + 3³ = 1 + 125 + 27 = 153</code>. The program extracts each digit using modulo 10, raises it to the appropriate power with <code>pow()</code>, and accumulates the total.`
+            }
+        },
+        {
+            num: '08', title: 'Sum of Digits', titleAccent: 'Calculator',
+            desc: 'Extracts and sums all individual digits of a number.',
+            tags: [{label:'Math', cls:'math'},{label:'Loops', cls:'logic'}],
+            accent: '#b400ff',
+            fields: [
+                { id:'sd_n', label:'Enter a number', type:'number', placeholder:'e.g. 1234' }
+            ],
+            run(vals) {
+                const num = Math.abs(parseInt(vals.sd_n));
+                if (isNaN(num)) return { error: 'Please enter a valid integer.' };
+                const digits = String(num).split('').map(Number);
+                const sum    = digits.reduce((a, b) => a + b, 0);
+                return {
+                    label: 'Result',
+                    value: `Sum = ${sum}`,
+                    sub: `${digits.join(' + ')} = ${sum}`,
+                    isPositive: true
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `A <code>while</code> loop isolates the last digit using <code>% 10</code>, adds it to the running total, then removes it by integer-dividing the number by <code>10</code>. This continues until the number reaches zero. The absolute value is taken first to handle negatives.`
+            }
+        },
+        {
+            num: '09', title: 'Reverse', titleAccent: 'a Number',
+            desc: 'Reverses the digits of any integer, preserving the sign.',
+            tags: [{label:'String', cls:'string'},{label:'Logic', cls:'logic'}],
+            accent: '#ff6b35',
+            fields: [
+                { id:'rev_n', label:'Enter a number', type:'number', placeholder:'e.g. 12345 or -678' }
+            ],
+            run(vals) {
+                const num = parseInt(vals.rev_n);
+                if (isNaN(num)) return { error: 'Please enter a valid integer.' };
+                const sign = num < 0 ? -1 : 1;
+                let temp = Math.abs(num), rev = 0;
+                while (temp > 0) {
+                    rev = rev * 10 + (temp % 10);
+                    temp = Math.floor(temp / 10);
+                }
+                rev *= sign;
+                return {
+                    label: 'Result',
+                    value: `Reversed: ${rev}`,
+                    sub: `${num} → ${rev}`,
+                    isPositive: true
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `The last digit is extracted using <code>% 10</code>. The current reversed number is multiplied by <code>10</code> to shift it left one decimal place, then the extracted digit is added. After dividing the original by <code>10</code>, this repeats until nothing remains. The original sign is preserved at the end.`
+            }
+        },
+        {
+            num: '10', title: 'Leap Year', titleAccent: 'Checker',
+            desc: 'Applies the full Gregorian leap-year rule to any year you enter.',
+            tags: [{label:'Date', cls:'date'},{label:'Conditionals', cls:'logic'}],
+            accent: '#2ecc71',
+            fields: [
+                { id:'ly_yr', label:'Enter a year', type:'number', min:1, placeholder:'e.g. 2000 or 1900' }
+            ],
+            run(vals) {
+                const yr = parseInt(vals.ly_yr);
+                if (isNaN(yr) || yr < 1) return { error: 'Please enter a valid positive year.' };
+                const isLeap = (yr % 4 === 0 && yr % 100 !== 0) || yr % 400 === 0;
+                let reason;
+                if (yr % 400 === 0)       reason = `Divisible by 400 → leap year`;
+                else if (yr % 100 === 0)  reason = `Divisible by 100 but not 400 → NOT a leap year`;
+                else if (yr % 4 === 0)    reason = `Divisible by 4 but not 100 → leap year`;
+                else                       reason = `Not divisible by 4 → NOT a leap year`;
+                return {
+                    label: 'Result',
+                    value: isLeap ? `${yr} is a Leap Year!` : `${yr} is NOT a Leap Year`,
+                    sub: reason,
+                    isPositive: isLeap
+                };
+            },
+            explain: {
+                title: 'How it works',
+                text: `A leap year is divisible by 4, <em>except</em> for century years (divisible by 100), <em>unless</em> also divisible by 400. This gives exactly 97 leap years per 400-year cycle. The condition uses logical <code>AND</code> (<code>&&</code>) and <code>OR</code> (<code>||</code>) operators to encode these three nested rules.`
+            }
+        }
+    ];
+
+    // ════════════════════════════
+    //   RENDER
+    // ════════════════════════════
+    let currentIdx = 0;
+
+    function buildSidebar() {
+        const list = document.getElementById('sidebarList');
+        PROGRAMS.forEach((p, i) => {
+            const el = document.createElement('div');
+            el.className = 'sb-item' + (i === 0 ? ' active' : '');
+            el.dataset.idx = i;
+            el.onclick = () => loadProgram(i);
+            el.innerHTML = `
+                <span class="sb-num">${p.num}</span>
+                <div class="sb-dot"></div>
+                <span class="sb-name">${p.title} ${p.titleAccent}</span>
+            `;
+            list.appendChild(el);
+        });
+    }
+
+    function buildPanels() {
+        const main = document.getElementById('mainArea');
+        PROGRAMS.forEach((p, i) => {
+            const panel = document.createElement('div');
+            panel.className = 'prog-panel' + (i === 0 ? ' active' : '');
+            panel.id = `panel-${i}`;
+
+            const tagHTML = p.tags.map(t => `<span class="ph-tag ${t.cls}">${t.label}</span>`).join('');
+
+            const fieldsHTML = p.fields.map(f => `
+                <div class="form-row">
+                    <label for="${f.id}">${f.label}</label>
+                    <input
+                        class="hub-input"
+                        id="${f.id}"
+                        type="${f.type}"
+                        placeholder="${f.placeholder}"
+                        ${f.min !== undefined ? `min="${f.min}"` : ''}
+                    >
+                </div>
+            `).join('');
+
+            panel.innerHTML = `
+                <div class="breadcrumb">
+                    <span class="bc-link" onclick="window.location.href='index.html'">PHP HUB</span>
+                    <span class="sep">/</span>
+                    <span>${p.title} ${p.titleAccent}</span>
+                </div>
+
+                <div class="ph-num">// ${p.num} / 10</div>
+                <h1 class="ph-title">${p.title} <span class="accent" style="color:${p.accent};text-shadow:0 0 20px ${p.accent}40;">${p.titleAccent}</span></h1>
+                <p class="ph-desc">${p.desc}</p>
+                <div class="ph-tags">${tagHTML}</div>
+
+                <div class="panel-divider"></div>
+
+                <div class="prog-card" style="--card-color:${p.accent}">
+                    <div class="card-label">// input parameters</div>
+                    <div class="hub-form">
+                        ${fieldsHTML}
+                        <button class="hub-btn" onclick="runProgram(${i})"><span>Execute &#9658;</span></button>
+                    </div>
+                    <div class="result-box" id="result-${i}">
+                        <div class="result-label">// output</div>
+                        <div class="result-value" id="rval-${i}"></div>
+                        <div class="result-sub"  id="rsub-${i}"></div>
+                        <div class="fib-seq"     id="rfib-${i}" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="explain-card">
+                    <div class="explain-label">// how it works</div>
+                    <h4>${p.explain.title}</h4>
+                    <p>${p.explain.text}</p>
+                </div>
+
+                <div class="prog-nav-row">
+                    <button class="pnav-btn" onclick="loadProgram(${i-1})" ${i===0?'disabled':''}>&#8592; Prev</button>
+                    <button class="pnav-btn" onclick="loadProgram(${i+1})" ${i===PROGRAMS.length-1?'disabled':''}>Next &#8594;</button>
+                </div>
+            `;
+            main.appendChild(panel);
+
+            // enter key submits
+            panel.querySelectorAll('.hub-input').forEach(inp => {
+                inp.addEventListener('keydown', e => { if (e.key === 'Enter') runProgram(i); });
+            });
+        });
+    }
+
+    function loadProgram(idx) {
+        idx = parseInt(idx);
+        if (idx < 0 || idx >= PROGRAMS.length) return;
+        currentIdx = idx;
+
+        // panels
+        document.querySelectorAll('.prog-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`panel-${idx}`).classList.add('active');
+
+        // sidebar
+        document.querySelectorAll('.sb-item').forEach(el => {
+            el.classList.toggle('active', parseInt(el.dataset.idx) === idx);
+        });
+
+        // mobile select
+        document.getElementById('mobileSelect').value = idx;
+
+        // scroll top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // update page title
+        const p = PROGRAMS[idx];
+        document.title = `${p.title} ${p.titleAccent} — PHP HUB`;
+    }
+
+    function runProgram(idx) {
+        const p = PROGRAMS[idx];
+        const vals = {};
+        p.fields.forEach(f => {
+            vals[f.id] = document.getElementById(f.id).value;
+        });
+
+        const result = p.run(vals);
+        const box  = document.getElementById(`result-${idx}`);
+        const rval = document.getElementById(`rval-${idx}`);
+        const rsub = document.getElementById(`rsub-${idx}`);
+        const rfib = document.getElementById(`rfib-${idx}`);
+
+        box.classList.remove('show','error');
+        rfib.style.display = 'none';
+        rfib.innerHTML = '';
+
+        // force reflow for re-animation
+        void box.offsetWidth;
+
+        if (result.error) {
+            box.classList.add('show','error');
+            rval.textContent = result.error;
+            rsub.textContent = '';
+        } else if (result.fib) {
+            box.classList.add('show');
+            rval.textContent = result.label || '';
+            rsub.textContent = `${result.fib.length} terms generated`;
+            rfib.style.display = 'flex';
+            result.fib.forEach((n, i) => {
+                const chip = document.createElement('div');
+                chip.className = 'fib-chip';
+                chip.style.animationDelay = (i * 0.04) + 's';
+                chip.textContent = n;
+                rfib.appendChild(chip);
+            });
+        } else {
+            box.classList.add('show');
+            rval.textContent = result.value || '';
+            rsub.textContent = result.sub   || '';
+            if (result.isPositive === false) {
+                rval.style.color = 'var(--neon3)';
+                rval.style.textShadow = '0 0 10px rgba(255,107,53,.4)';
+            } else {
+                rval.style.color = 'var(--neon)';
+                rval.style.textShadow = '0 0 10px rgba(0,243,255,.4)';
+            }
+        }
+    }
+
+    // ── INIT ──
+    buildSidebar();
+    buildPanels();
+    loadProgram(0);
+
+    // scroll progress
+    window.addEventListener('scroll', () => {
+        const total = document.body.scrollHeight - window.innerHeight;
+        if (total > 0)
+            document.getElementById('prog-bar').style.transform =
+                'scaleX(' + (window.scrollY / total) + ')';
+    });
+
+    // check URL hash on load: programs.html#3 → load program 3
+    const hash = parseInt(window.location.hash.replace('#',''));
+    if (!isNaN(hash) && hash >= 0 && hash < PROGRAMS.length) loadProgram(hash);
+    </script>
+
+</body>
+</html>
